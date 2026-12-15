@@ -2,167 +2,265 @@
 const canvas = document.getElementById("world");
 const ctx = canvas.getContext("2d");
 
-const WIDTH = 640;
-const HEIGHT = 440;
+const W = 900;
+const H = 560;
 
-canvas.width = WIDTH;
-canvas.height = HEIGHT;
+canvas.width = W;
+canvas.height = H;
 
-ctx.imageSmoothingEnabled = false;
+let snowflakes = [];
 
-function rectangle(x, y, w, h, color) {
-  ctx.fillStyle = color;
-  ctx.fillRect(x, y, w, h);
+for (let i = 0; i < 100; i++) {
+  snowflakes.push({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    size: Math.random() * 2.5 + 1,
+    speed: Math.random() * 1.2 + 0.4,
+    drift: Math.random() * 0.5 - 0.25
+  });
 }
 
-function drawTree(x, y, size = 1) {
+function roundedRect(x, y, w, h, r, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+  ctx.fill();
+}
+
+function drawTree(x, y, scale = 1) {
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(size, size);
+  ctx.scale(scale, scale);
 
-  rectangle(-5, 20, 10, 15, "#795438");
-  rectangle(-20, 5, 40, 12, "#24513d");
-  rectangle(-15, -8, 30, 15, "#286448");
-  rectangle(-10, -20, 20, 14, "#347957");
+  // Tronco
+  roundedRect(-9, 0, 18, 34, 3, "#76503b");
 
-  rectangle(-3, -27, 6, 6, "#e9c66f");
-  rectangle(-14, 2, 5, 5, "#d65d58");
-  rectangle(8, -5, 5, 5, "#e9c66f");
-  rectangle(-5, -12, 5, 5, "#c8dce5");
+  // Camadas da árvore
+  const layers = [
+    { y: -105, width: 35, color: "#174d3d" },
+    { y: -78, width: 52, color: "#176044" },
+    { y: -48, width: 70, color: "#124d3b" },
+    { y: -16, width: 88, color: "#103f34" }
+  ];
+
+  layers.forEach((layer, i) => {
+    ctx.fillStyle = layer.color;
+    ctx.beginPath();
+    ctx.moveTo(0, layer.y - 38);
+    ctx.lineTo(-layer.width, layer.y + 25);
+    ctx.lineTo(layer.width, layer.y + 25);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#dcece2";
+    ctx.beginPath();
+    ctx.moveTo(0, layer.y - 38);
+    ctx.lineTo(-layer.width * 0.55, layer.y - 2);
+    ctx.lineTo(-layer.width * 0.25, layer.y - 8);
+    ctx.lineTo(0, layer.y + 1);
+    ctx.lineTo(layer.width * 0.3, layer.y - 8);
+    ctx.lineTo(layer.width * 0.55, layer.y - 2);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = i % 2 ? "#e8b95d" : "#c96c68";
+    ctx.beginPath();
+    ctx.arc(-layer.width * 0.35, layer.y + 8, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#f5d98c";
+    ctx.beginPath();
+    ctx.arc(layer.width * 0.32, layer.y + 12, 4, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Estrela
+  ctx.fillStyle = "#f6d47d";
+  ctx.shadowColor = "#f6d47d";
+  ctx.shadowBlur = 15;
+  ctx.beginPath();
+  ctx.arc(0, -145, 8, 0, Math.PI * 2);
+  ctx.fill();
 
   ctx.restore();
 }
 
-function drawHouse(x, y, color) {
-  rectangle(x, y + 20, 100, 65, color);
+function drawHouse(x, y, scale = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
 
-  ctx.fillStyle = "#743e38";
+  // Paredes
+  roundedRect(-65, -90, 130, 100, 5, "#9b6255");
+
+  // Telhado
+  ctx.fillStyle = "#633f42";
   ctx.beginPath();
-  ctx.moveTo(x - 10, y + 25);
-  ctx.lineTo(x + 50, y - 20);
-  ctx.lineTo(x + 110, y + 25);
+  ctx.moveTo(-78, -85);
+  ctx.lineTo(0, -155);
+  ctx.lineTo(78, -85);
   ctx.closePath();
   ctx.fill();
 
-  rectangle(x + 15, y + 40, 20, 25, "#f3ce83");
-  rectangle(x + 65, y + 40, 20, 25, "#f3ce83");
-  rectangle(x + 43, y + 55, 15, 30, "#593b32");
+  // Neve no telhado
+  ctx.strokeStyle = "#e9f1ed";
+  ctx.lineWidth = 9;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(-73, -88);
+  ctx.lineTo(0, -154);
+  ctx.lineTo(73, -88);
+  ctx.stroke();
+
+  // Porta
+  roundedRect(-14, -48, 29, 58, 5, "#543b35");
+
+  // Janelas iluminadas
+  roundedRect(-52, -67, 27, 27, 4, "#f5d58c");
+  roundedRect(25, -67, 27, 27, 4, "#f5d58c");
+
+  ctx.strokeStyle = "#8b5948";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-38, -67);
+  ctx.lineTo(-38, -40);
+  ctx.moveTo(-52, -53);
+  ctx.lineTo(-25, -53);
+  ctx.moveTo(39, -67);
+  ctx.lineTo(39, -40);
+  ctx.moveTo(25, -53);
+  ctx.lineTo(52, -53);
+  ctx.stroke();
+
+  // Chaminé
+  roundedRect(34, -150, 18, 43, 3, "#784d43");
+
+  ctx.restore();
 }
 
-function drawWorld() {
-  rectangle(0, 0, WIDTH, HEIGHT, "#d8e5dc");
+function drawGround() {
+  ctx.fillStyle = "#dce9e6";
+  ctx.fillRect(0, 390, W, 170);
 
-  rectangle(0, 0, WIDTH, 110, "#8eae9b");
-  rectangle(0, 330, WIDTH, 110, "#91b09c");
+  ctx.fillStyle = "#c7dcd6";
+  ctx.beginPath();
+  ctx.ellipse(120, 430, 220, 45, 0, 0, Math.PI * 2);
+  ctx.ellipse(690, 455, 310, 60, 0, 0, Math.PI * 2);
+  ctx.fill();
 
-  rectangle(0, 185, WIDTH, 70, "#d2c5aa");
-  rectangle(275, 0, 90, HEIGHT, "#d2c5aa");
-
-  for (let x = 10; x < WIDTH; x += 55) {
-    rectangle(x, 215, 22, 4, "#b7a98f");
-  }
-
-  for (let y = 10; y < HEIGHT; y += 45) {
-    rectangle(315, y, 4, 20, "#b7a98f");
-  }
-
-  drawHouse(35, 65, "#9a6251");
-  drawHouse(500, 65, "#7d7060");
-
-  drawTree(120, 145, 1.1);
-  drawTree(465, 145, 1.1);
-  drawTree(90, 335, 1);
-  drawTree(540, 335, 1);
-
-  drawTree(320, 175, 2.5);
-
-  rectangle(265, 270, 22, 20, "#b64e4e");
-  rectangle(273, 270, 6, 20, "#e9c66f");
-  rectangle(300, 275, 22, 18, "#477b63");
-  rectangle(308, 275, 6, 18, "#e9c66f");
-  rectangle(345, 270, 22, 20, "#b64e4e");
-
-  // Pontinhos de neve no chão
-  for (let i = 0; i < 55; i++) {
-    const x = (i * 83) % WIDTH;
-    const y = (i * 47) % HEIGHT;
-    rectangle(x, y, 3, 3, "#f5f5eb");
-  }
+  // Caminho da praça
+  ctx.fillStyle = "#eadfce";
+  ctx.beginPath();
+  ctx.moveTo(340, 560);
+  ctx.lineTo(445, 390);
+  ctx.lineTo(520, 390);
+  ctx.lineTo(650, 560);
+  ctx.closePath();
+  ctx.fill();
 }
 
-// Neve animada
-const snowflakes = Array.from({ length: 65 }, () => ({
-  x: Math.random() * WIDTH,
-  y: Math.random() * HEIGHT,
-  size: Math.random() * 3 + 1,
-  speed: Math.random() * 1.1 + 0.4,
-  drift: Math.random() * 0.5 - 0.25
-}));
+function drawLights() {
+  for (let i = 0; i < 12; i++) {
+    const x = 80 + i * 67;
+    const y = 125 + Math.sin(i * 0.8) * 16;
+
+    ctx.fillStyle = "#e8bd72";
+    ctx.shadowColor = "#e8bd72";
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(x, y, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.shadowBlur = 0;
+}
 
 function drawSnow() {
+  ctx.fillStyle = "#ffffff";
+
   snowflakes.forEach(flake => {
+    ctx.globalAlpha = 0.5 + Math.random() * 0.5;
+    ctx.beginPath();
+    ctx.arc(flake.x, flake.y, flake.size, 0, Math.PI * 2);
+    ctx.fill();
+
     flake.y += flake.speed;
     flake.x += flake.drift;
 
-    if (flake.y > HEIGHT) {
+    if (flake.y > H) {
       flake.y = -5;
-      flake.x = Math.random() * WIDTH;
+      flake.x = Math.random() * W;
     }
 
-    if (flake.x > WIDTH) flake.x = 0;
-    if (flake.x < 0) flake.x = WIDTH;
-
-    rectangle(
-      flake.x,
-      flake.y,
-      flake.size,
-      flake.size,
-      "#ffffff"
-    );
+    if (flake.x > W) flake.x = 0;
+    if (flake.x < 0) flake.x = W;
   });
+
+  ctx.globalAlpha = 1;
 }
 
-// Brilho suave das janelas
-function drawGlow(time) {
-  const intensity = 0.12 + Math.sin(time / 650) * 0.05;
+function drawWorld() {
+  // Céu
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, "#172f3b");
+  sky.addColorStop(1, "#47636a");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
 
-  const windows = [
-    [35 + 25, 105],
-    [35 + 75, 105],
-    [500 + 25, 105],
-    [500 + 75, 105]
-  ];
+  // Lua
+  ctx.fillStyle = "#f4e6c5";
+  ctx.shadowColor = "#f4e6c5";
+  ctx.shadowBlur = 25;
+  ctx.beginPath();
+  ctx.arc(750, 85, 27, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
 
-  windows.forEach(([x, y]) => {
-    ctx.save();
-    ctx.globalAlpha = intensity;
-    ctx.fillStyle = "#ffca65";
-    ctx.beginPath();
-    ctx.arc(x, y, 22, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  });
-}
+  // Estrelas
+  for (let i = 0; i < 45; i++) {
+    const x = (i * 173) % W;
+    const y = (i * 67) % 260;
+    ctx.fillStyle = "#e8e4d4";
+    ctx.fillRect(x, y, 2, 2);
+  }
 
-// Animação principal
-function animate(time = 0) {
-  drawWorld();
-  drawGlow(time);
+  // Montanhas distantes
+  ctx.fillStyle = "#344f58";
+  ctx.beginPath();
+  ctx.moveTo(0, 340);
+  ctx.lineTo(180, 180);
+  ctx.lineTo(330, 340);
+  ctx.lineTo(510, 200);
+  ctx.lineTo(720, 340);
+  ctx.lineTo(850, 210);
+  ctx.lineTo(W, 330);
+  ctx.lineTo(W, 420);
+  ctx.lineTo(0, 420);
+  ctx.fill();
+
+  drawGround();
+
+  drawTree(100, 405, 1.1);
+  drawTree(790, 405, 1.15);
+  drawTree(235, 420, 0.7);
+  drawTree(670, 420, 0.75);
+
+  drawHouse(450, 410, 1.1);
+  drawLights();
   drawSnow();
+}
 
+function animate() {
+  drawWorld();
   requestAnimationFrame(animate);
 }
 
 animate();
 
-// Botão de estação
 const seasonButton = document.getElementById("seasonButton");
 
 if (seasonButton) {
   seasonButton.addEventListener("click", () => {
-    seasonButton.textContent =
-      seasonButton.textContent.includes("Inverno")
-        ? "🍂 Outono"
-        : "❄ Inverno";
+    const isWinter = seasonButton.textContent.includes("Inverno");
+    seasonButton.textContent = isWinter ? "🍂 Outono" : "❄ Inverno";
   });
 }
