@@ -4,28 +4,35 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#142b27">
+  <meta name="theme-color" content="#172e29">
   <title>Christmas Wonderland</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-  <main id="app">
-    <section class="welcome">
-      <p class="eyebrow">UM MUNDO DE MAGIA</p>
-      <h1>Christmas<br>Wonderland</h1>
-      <p class="subtitle">
-        Seu pequeno universo natalino espera por você.
-      </p>
+  <header class="topbar">
+    <span class="logo">✦ Christmas Wonderland</span>
+    <button id="seasonButton">❄ Inverno</button>
+  </header>
 
-      <button id="enterButton">Entrar no Wonderland</button>
-      <button id="aboutButton" class="secondary">
-        Conhecer o projeto
-      </button>
+  <main>
+    <section class="village">
+      <div class="welcome">
+        <p>SEJA BEM-VINDA AO</p>
+        <h1>Christmas Wonderland</h1>
+        <span>Explore. Decore. Viva a magia.</span>
+      </div>
+
+      <canvas id="world" aria-label="Praça central da vila natalina"></canvas>
+
+      <nav class="menu">
+        <button>🏡 Casinha</button>
+        <button>🎄 Árvores</button>
+        <button>✉ Correio</button>
+        <button>🧺 Coleção</button>
+      </nav>
     </section>
   </main>
-
-  <div id="snow" aria-hidden="true"></div>
 
   <script src="js/main.js"></script>
 </body>
